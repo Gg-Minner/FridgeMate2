@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 35% 78%;
+  --foreground: 222 47% 14%;
+  --accent: 47 96% 53%;
+  --accent-muted: 45 93% 47%;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+}
+
+/* Subtle grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card {
+  @apply rounded-xl border border-slate-700/80 bg-slate-900/90 p-4 shadow-lg shadow-black/20 backdrop-blur-sm;
+}
+
+.card-header {
+  @apply border-b border-slate-700/60 pb-2 mb-3;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-slate-950 shadow transition hover:bg-accentMuted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-60;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-slate-700 hover:text-white;
+}
+
+.input {
+  @apply w-full rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent;
+}
+
+.label {
+  @apply text-xs font-medium text-slate-300;
+}
+
