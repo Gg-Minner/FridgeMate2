@@ -9,6 +9,14 @@ const rules = {
       delete: 'false',
     },
   },
+  userProfiles: {
+    allow: {
+      view: 'true',
+      create: 'true',
+      update: 'true',
+      delete: 'false',
+    },
+  },
   fridgeItems: {
     allow: {
       view: 'auth.id != null && auth.id == data.userId',
@@ -42,6 +50,23 @@ const rules = {
       create: 'auth.id != null && auth.id == newData.userId',
       update:
         'auth.id != null && auth.id == data.userId && auth.id == newData.userId',
+      delete: 'auth.id != null && auth.id == data.userId',
+    },
+  },
+  savedGroceryLists: {
+    allow: {
+      view: 'auth.id != null && auth.id == data.userId',
+      create: 'auth.id != null && auth.id == newData.userId',
+      update:
+        'auth.id != null && auth.id == data.userId && auth.id == newData.userId',
+      delete: 'auth.id != null && auth.id == data.userId',
+    },
+  },
+  savedGroceryListItems: {
+    allow: {
+      view: 'auth.id != null && auth.id == data.userId',
+      create: 'auth.id != null && auth.id == newData.userId',
+      update: 'auth.id != null && auth.id == data.userId',
       delete: 'auth.id != null && auth.id == data.userId',
     },
   },
