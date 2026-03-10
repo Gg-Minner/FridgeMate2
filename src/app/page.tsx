@@ -11,7 +11,7 @@ export default function HomePage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#6b21a8]">
+    <div className="flex min-h-screen items-center justify-center bg-[#166534]">
       <p className="text-slate-400">Loading...</p>
     </div>
   );

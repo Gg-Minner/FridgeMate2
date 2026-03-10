@@ -115,7 +115,7 @@ export default function LoginPage() {
   ];
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-[#6b21a8] p-4">
+    <div className="relative flex min-h-screen flex-col items-center justify-center gap-8 overflow-hidden bg-[#166534] p-4">
       {/* Scattered food background */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         {foodItems.map((item, i) => (
