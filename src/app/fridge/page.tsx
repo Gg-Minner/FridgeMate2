@@ -470,7 +470,7 @@ export default function FridgePage() {
 
   if (isLoading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#166534]">
+      <div className="flex min-h-screen items-center justify-center bg-[#6b21a8]">
         <p className="text-slate-400">Loading...</p>
       </div>
     );
@@ -482,7 +482,7 @@ export default function FridgePage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#166534] p-4">
+    <div className="relative min-h-screen bg-[#6b21a8] p-4">
       <nav className="relative z-10 mb-6 flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-900/60 px-4 py-3 backdrop-blur-sm">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-accent/20 text-slate-100">
