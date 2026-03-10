@@ -4,7 +4,10 @@ const schema = i.schema({
   entities: {
     userProfiles: i.entity({
       email: i.string().indexed(),
+      userId: i.string().indexed(),
       phone: i.string(),
+      salt: i.string(),
+      passwordHash: i.string(),
       createdAt: i.date().indexed(),
     }),
     fridgeItems: i.entity({

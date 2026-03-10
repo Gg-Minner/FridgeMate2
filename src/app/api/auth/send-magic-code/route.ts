@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         userProfiles: { $: { where: { email } } },
       });
       const profile = data.userProfiles[0];
-      if (!profile?.phone) {
+      if (!profile?.phone || typeof profile.phone !== 'string') {
         return NextResponse.json(
           { error: 'No phone number on file for this user.' },
           { status: 400 },
