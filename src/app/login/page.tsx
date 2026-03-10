@@ -13,8 +13,6 @@ export default function LoginPage() {
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [phone, setPhone] = useState('');
-  const [deliveryMethod, setDeliveryMethod] = useState<'email' | 'phone'>('email');
 
   const limitChars = (value: string, maxChars = 50) => {
     if (!value) return '';
@@ -32,19 +30,9 @@ export default function LoginPage() {
     try {
       const raw = localStorage.getItem('fridgemateLogin');
       if (!raw) return;
-      const saved = JSON.parse(raw) as {
-        email?: string;
-        phone?: string;
-        deliveryMethod?: 'email' | 'phone';
-      };
+      const saved = JSON.parse(raw) as { email?: string };
       if (typeof saved.email === 'string') {
         setEmail(saved.email);
-      }
-      if (typeof saved.phone === 'string') {
-        setPhone(saved.phone);
-      }
-      if (saved.deliveryMethod === 'email' || saved.deliveryMethod === 'phone') {
-        setDeliveryMethod(saved.deliveryMethod);
       }
     } catch {
       // ignore localStorage parse errors
@@ -56,60 +44,26 @@ export default function LoginPage() {
     setError('');
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phonePattern = /^\+?[0-9()\-\s]{7,20}$/;
-
-    if (deliveryMethod === 'email') {
-      if (!emailPattern.test(email)) {
-        setError('Please enter a valid email address.');
-        return;
-      }
-    } else {
-      if (!phonePattern.test(phone)) {
-        setError('Please enter a valid phone number.');
-        return;
-      }
+    if (!emailPattern.test(email)) {
+      setError('Please enter a valid email address.');
+      return;
     }
 
     // #region agent log
-    fetch('http://127.0.0.1:7415/ingest/1d7f79e2-50a9-4dc2-b678-edb3115a7dab', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'ffc04f' }, body: JSON.stringify({ sessionId: 'ffc04f', location: 'login/page.tsx:handleSendCode:entry', message: 'handleSendCode called', data: { emailLength: email.length, phoneLength: phone.length, deliveryMethod, stepBefore: step }, timestamp: Date.now(), hypothesisId: 'B' }) }).catch(() => {});
+    fetch('http://127.0.0.1:7415/ingest/1d7f79e2-50a9-4dc2-b678-edb3115a7dab', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'ffc04f' }, body: JSON.stringify({ sessionId: 'ffc04f', location: 'login/page.tsx:handleSendCode:entry', message: 'handleSendCode called', data: { emailLength: email.length, stepBefore: step }, timestamp: Date.now(), hypothesisId: 'B' }) }).catch(() => {});
     // #endregion
     setLoading(true);
     try {
       // remember login details locally for next time
       try {
-        localStorage.setItem(
-          'fridgemateLogin',
-          JSON.stringify({ email, phone, deliveryMethod })
-        );
+        localStorage.setItem('fridgemateLogin', JSON.stringify({ email }));
       } catch {
         // ignore storage errors
       }
       // #region agent log
-      fetch('http://127.0.0.1:7415/ingest/1d7f79e2-50a9-4dc2-b678-edb3115a7dab', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'ffc04f' }, body: JSON.stringify({ sessionId: 'ffc04f', location: 'login/page.tsx:beforeSendMagicCode', message: 'About to call sendMagicCode', data: { deliveryMethod }, timestamp: Date.now(), hypothesisId: 'C' }) }).catch(() => {});
+      fetch('http://127.0.0.1:7415/ingest/1d7f79e2-50a9-4dc2-b678-edb3115a7dab', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'ffc04f' }, body: JSON.stringify({ sessionId: 'ffc04f', location: 'login/page.tsx:beforeSendMagicCode', message: 'About to call sendMagicCode', data: {}, timestamp: Date.now(), hypothesisId: 'C' }) }).catch(() => {});
       // #endregion
-      if (deliveryMethod === 'phone') {
-        // Ensure profile exists (start-login creates/updates it with email + phone)
-        const startRes = await fetch('/api/auth/start-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, phone }),
-        });
-        if (!startRes.ok) {
-          const data = await startRes.json().catch(() => ({}));
-          throw new Error(typeof data.error === 'string' ? data.error : 'Failed to start login');
-        }
-        const res = await fetch('/api/auth/send-magic-code', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: email, channel: 'phone', phone }),
-        });
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(typeof data.error === 'string' ? data.error : 'Failed to send code');
-        }
-      } else {
-        await db.auth.sendMagicCode({ email });
-      }
+      await db.auth.sendMagicCode({ email });
       // #region agent log
       fetch('http://127.0.0.1:7415/ingest/1d7f79e2-50a9-4dc2-b678-edb3115a7dab', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'ffc04f' }, body: JSON.stringify({ sessionId: 'ffc04f', location: 'login/page.tsx:sendMagicCodeSuccess', message: 'sendMagicCode resolved', data: {}, timestamp: Date.now(), hypothesisId: 'C,D' }) }).catch(() => {});
       // #endregion
@@ -195,45 +149,6 @@ export default function LoginPage() {
                 required
               />
             </div>
-            <div>
-              <label className="label">Phone number</label>
-              <input
-                type="tel"
-                className="input"
-                placeholder="(555) 123-4567"
-                value={phone}
-                onChange={(e) => setPhone(limitChars(e.target.value))}
-                required
-              />
-            </div>
-            <div>
-              <label className="label">Where should we send your code?</label>
-              <p className="mb-1 text-xs text-slate-500">
-                Choose whether to receive your magic code by email or phone.
-              </p>
-              <div className="flex gap-3 text-sm text-slate-200">
-                <label className="inline-flex items-center gap-1">
-                  <input
-                    type="radio"
-                    name="delivery"
-                    value="email"
-                    checked={deliveryMethod === 'email'}
-                    onChange={() => setDeliveryMethod('email')}
-                  />
-                  <span>Email</span>
-                </label>
-                <label className="inline-flex items-center gap-1">
-                  <input
-                    type="radio"
-                    name="delivery"
-                    value="phone"
-                    checked={deliveryMethod === 'phone'}
-                    onChange={() => setDeliveryMethod('phone')}
-                  />
-                  <span>Phone</span>
-                </label>
-              </div>
-            </div>
             {error && <p className="text-sm text-red-400">{error}</p>}
             <button type="submit" className="btn-primary" disabled={loading}>
               {loading ? 'Sending...' : 'Send magic code'}
@@ -241,7 +156,7 @@ export default function LoginPage() {
           </form>
         ) : (
           <form onSubmit={handleVerifyCode} className="flex flex-col gap-4">
-            <label className="label">Enter the code we sent to {deliveryMethod === 'phone' ? phone : email}</label>
+            <label className="label">Enter the code we sent to {email}</label>
             <input
               type="text"
               className="input"
